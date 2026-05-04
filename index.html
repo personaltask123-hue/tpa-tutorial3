@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TPA チュートリアル 段階3</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;600&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f2ec;
+  --surface: #ffffff;
+  --surface2: #ede9e0;
+  --surface3: #e4e0d6;
+  --border: #d4cfc4;
+  --border2: #c8c2b4;
+  --text: #1e1c18;
+  --text-dim: #7a7268;
+  --text-muted: #b0aa9e;
+  --accent: #3d7050;
+  --accent-light: #e4ede7;
+  --accent-bright: #2d5a3d;
+  --warn: #b85a30;
+  --warn-light: #f5ebe4;
+  --gold: #8a6418;
+  --gold-light: #f5f0e0;
+  --blue: #2a508a;
+  --blue-light: #e4eaf5;
+  --stop: #8a2a2a;
+  --stop-light: #f5e4e4;
+  --radius: 4px;
+  --shadow: 0 2px 10px rgba(0,0,0,0.07);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Noto Sans JP', sans-serif;
+  font-weight: 300;
+  font-size: 14px;
+  line-height: 1.7;
+  min-height: 100vh;
+}
+
+/* TOP BAR */
+.top-bar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: var(--shadow);
+}
+.top-title { font-family: 'Noto Serif JP', serif; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; }
+.top-stage { font-size: 10px; letter-spacing: 0.2em; color: var(--text-dim); text-transform: uppercase; margin-top: 2px; }
+.step-dots { display: flex; gap: 6px; }
+.step-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border2); transition: all 0.35s; }
+.step-dot.active { background: var(--warn); box-shadow: 0 0 6px rgba(184,90,48,0.4); }
+.step-dot.done { background: var(--accent); }
+
+/* MAIN */
+.main { max-width: 640px; margin: 0 auto; padding: 36px 20px 100px; }
+
+/* SCREENS */
+.screen { display: none; }
+.screen.active { display: block; animation: fadeUp 0.45s ease; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* TYPE */
+.step-label { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 10px; }
+.screen-title { font-family: 'Noto Serif JP', serif; font-weight: 600; font-size: 20px; line-height: 1.6; margin-bottom: 8px; }
+.screen-guide { font-size: 13px; color: var(--text-dim); line-height: 1.85; margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+
+/* INSTR */
+.instr {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  margin-bottom: 16px;
+  font-size: 13px;
+  line-height: 1.85;
+  box-shadow: var(--shadow);
+}
+.instr.gold { border-left: 3px solid var(--gold); background: var(--gold-light); }
+.instr.accent { border-left: 3px solid var(--accent); background: var(--accent-light); }
+.instr.warn { border-left: 3px solid var(--warn); background: var(--warn-light); }
+.instr.stop { border-left: 3px solid var(--stop); background: var(--stop-light); }
+.instr.blue { border-left: 3px solid var(--blue); background: var(--blue-light); }
+.instr.silent { color: var(--text-dim); font-style: italic; font-size: 12px; border-color: var(--border); }
+.instr-label { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 6px; font-weight: 500; }
+.instr-label.gold { color: var(--gold); }
+.instr-label.accent { color: var(--accent); }
+.instr-label.warn { color: var(--warn); }
+.instr-label.stop { color: var(--stop); }
+.instr-label.blue { color: var(--blue); }
+
+strong { font-weight: 500; }
+.hl-warn { color: var(--warn); font-weight: 500; }
+.hl-accent { color: var(--accent); font-weight: 500; }
+.hl-stop { color: var(--stop); font-weight: 500; }
+.hl-gold { color: var(--gold); font-weight: 500; }
+.hl-blue { color: var(--blue); font-weight: 500; }
+
+/* CALENDAR */
+.cal-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+.cal-header {
+  background: var(--surface2);
+  padding: 9px 14px;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.cal-cap-badge {
+  font-size: 11px;
+  letter-spacing: 0;
+  padding: 2px 8px;
+  border-radius: 2px;
+  font-weight: 500;
+}
+.cap-over { background: var(--stop-light); color: var(--stop); border: 1px solid #d08080; }
+.cap-ok { background: var(--accent-light); color: var(--accent); border: 1px solid #9abfa8; }
+
+.day-row {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  border-bottom: 1px solid var(--border);
+  min-height: 50px;
+  transition: background 0.2s;
+}
+.day-row:last-child { border-bottom: none; }
+.day-row.droppable:hover { background: var(--accent-light); }
+.day-row.drag-over { background: var(--accent-light); border-color: var(--accent); }
+.day-row.blocked { pointer-events: none; }
+
+.day-label {
+  padding: 8px 6px;
+  font-size: 11px;
+  color: var(--text-dim);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface2);
+  gap: 2px;
+}
+.day-label .dn { font-size: 13px; font-weight: 500; color: var(--text); }
+.day-label.today-lbl .dn { color: var(--gold); }
+.day-label.warn-lbl .dn { color: var(--warn); }
+
+.day-content {
+  padding: 6px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  justify-content: center;
+}
+
+.day-chip {
+  font-size: 11px;
+  padding: 4px 8px;
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-weight: 400;
+}
+.chip-normal { background: var(--surface2); border: 1px solid var(--border2); color: var(--text-dim); }
+.chip-accent { background: var(--accent-light); border: 1px solid var(--accent); color: var(--accent); }
+.chip-warn { background: var(--warn-light); border: 1px solid var(--warn); color: var(--warn); }
+.chip-stop { background: var(--stop-light); border: 1px solid var(--stop); color: var(--stop); }
+.chip-blue { background: var(--blue-light); border: 1px solid var(--blue); color: var(--blue); }
+.chip-drop { color: var(--text-muted); font-size: 11px; font-style: italic; }
+.chip-empty { color: var(--text-muted); font-size: 11px; }
+
+/* OVERFLOW ZONE */
+.overflow-zone {
+  border: 2px dashed var(--warn);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  background: var(--warn-light);
+  min-height: 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.overflow-zone.drag-over-zone { background: #ead0c0; border-color: #a04020; }
+.overflow-zone-label { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--warn); margin-bottom: 4px; font-weight: 500; }
+
+/* DRAG ITEMS */
+.drag-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: grab;
+  font-size: 12px;
+  user-select: none;
+  transition: all 0.2s;
+  box-shadow: var(--shadow);
+}
+.drag-item:hover { border-color: var(--accent); background: var(--accent-light); }
+.drag-item.dragging { opacity: 0.3; }
+.drag-item.stuck {
+  cursor: not-allowed;
+  border-color: var(--stop);
+  background: var(--stop-light);
+  animation: shake 0.5s ease;
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+.drag-handle { color: var(--text-muted); font-size: 14px; }
+.drag-name { flex: 1; font-weight: 400; }
+.drag-dur { color: var(--text-dim); font-size: 11px; white-space: nowrap; }
+
+/* STOP SIGNAL */
+.stop-signal {
+  border: 2px solid var(--stop);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  background: var(--stop-light);
+  margin-bottom: 16px;
+  display: none;
+  animation: signalPulse 2s ease infinite;
+}
+@keyframes signalPulse {
+  0%, 100% { border-color: var(--stop); }
+  50% { border-color: #e06060; box-shadow: 0 0 12px rgba(138,42,42,0.2); }
+}
+.stop-signal-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.stop-icon {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: var(--stop);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.stop-title { font-weight: 500; font-size: 14px; color: var(--stop); }
+.stop-body { font-size: 13px; color: var(--text); line-height: 1.8; }
+
+/* SIGNAL FORM */
+.signal-form {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+.signal-form-header {
+  background: var(--stop);
+  color: #fff;
+  padding: 10px 16px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+.signal-row {
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  border-bottom: 1px solid var(--border);
+  min-height: 52px;
+}
+.signal-row:last-child { border-bottom: none; }
+.signal-key {
+  padding: 10px 14px;
+  font-size: 11px;
+  color: var(--text-dim);
+  border-right: 1px solid var(--border);
+  background: var(--surface2);
+  display: flex;
+  align-items: center;
+  letter-spacing: 0.06em;
+}
+.signal-val {
+  padding: 10px 14px;
+  font-size: 13px;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  line-height: 1.6;
+}
+.signal-val.empty { color: var(--text-muted); font-style: italic; }
+.signal-val.filled { color: var(--text); font-style: normal; }
+
+/* EXTERNAL PERSON */
+.ext-person {
+  background: var(--blue-light);
+  border: 1px solid var(--blue);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: all 0.5s;
+}
+.ext-person.show { opacity: 1; transform: translateY(0); }
+.ext-avatar {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: var(--blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  color: #fff;
+  flex-shrink: 0;
+}
+.ext-speech { flex: 1; }
+.ext-name { font-size: 11px; color: var(--blue); letter-spacing: 0.08em; font-weight: 500; margin-bottom: 4px; }
+.ext-text { font-size: 13px; line-height: 1.8; }
+
+/* INSIGHT */
+.insight-block {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  line-height: 1.85;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: all 0.5s;
+  box-shadow: var(--shadow);
+}
+.insight-block.show { opacity: 1; transform: translateY(0); }
+.insight-label { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 8px; }
+
+/* SUMMARY TABLE */
+.summary-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+.summary-table thead tr { background: var(--text); color: #fff; }
+.summary-table thead th { padding: 10px 14px; text-align: left; font-size: 11px; font-weight: 500; letter-spacing: 0.08em; }
+.summary-table tbody tr { border-bottom: 1px solid var(--border); }
+.summary-table tbody tr:last-child { border-bottom: none; }
+.summary-table tbody td { padding: 12px 14px; vertical-align: top; line-height: 1.7; }
+
+/* FINAL */
+.final-line {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 22px 24px;
+  text-align: center;
+  font-family: 'Noto Serif JP', serif;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1.75;
+  margin: 24px 0;
+  box-shadow: var(--shadow);
+}
+
+.finish-badge {
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  background: var(--accent-light);
+  border: 1px solid var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  margin-bottom: 20px;
+}
+
+/* BUTTONS */
+.btn {
+  width: 100%;
+  padding: 15px;
+  border-radius: var(--radius);
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.04em;
+  border: none;
+}
+.btn-primary { background: var(--text); color: var(--bg); }
+.btn-primary:hover { opacity: 0.85; transform: translateY(-1px); }
+.btn-primary:disabled { opacity: 0.25; cursor: not-allowed; transform: none; }
+.btn-ghost { background: transparent; color: var(--text-dim); border: 1px solid var(--border); }
+.btn-ghost:hover { border-color: var(--text-dim); color: var(--text); }
+.btn-warn { background: var(--stop); color: #fff; }
+.btn-warn:hover { opacity: 0.85; transform: translateY(-1px); }
+.btn-row { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+
+hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div>
+    <div class="top-title">TPA チュートリアル</div>
+    <div class="top-stage">段階 3</div>
+  </div>
+  <div class="step-dots">
+    <div class="step-dot active" id="dot-0"></div>
+    <div class="step-dot" id="dot-1"></div>
+    <div class="step-dot" id="dot-2"></div>
+    <div class="step-dot" id="dot-3"></div>
+    <div class="step-dot" id="dot-4"></div>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- ======== INTRO ======== -->
+<div class="screen active" id="sc-intro">
+  <div class="step-label">段階 3 ／ はじめに</div>
+  <div class="screen-title">動かせない状態が<br>あります。</div>
+  <div class="screen-guide">
+    段階1では「動かせる」体験を。<br>
+    段階2では「分解して楽になる」体験をしました。<br><br>
+    でも、それでも動かせない状態があります。<br>
+    今日はその状態と、そこからの出口を体験します。
+  </div>
+
+  <div class="instr gold">
+    <div class="instr-label gold">今の状況</div>
+    今週、<strong class="hl-warn">5つのタスクが溢れています。</strong><br>
+    先週から動かし続けているが、どこに置いても誰かと衝突する。<br>
+    カレンダーが埋まっていて、もう動かす場所がない。
+  </div>
+
+  <div class="cal-wrap">
+    <div class="cal-header">
+      <span>今週のカレンダー</span>
+      <span class="cal-cap-badge cap-over">満杯 ／ 余裕ゼロ</span>
+    </div>
+    <div class="day-row">
+      <div class="day-label today-lbl"><span style="font-size:10px">月</span><span class="dn">今日</span></div>
+      <div class="day-content">
+        <div class="day-chip chip-normal">定例会議（2h）</div>
+        <div class="day-chip chip-normal">クライアント対応（3h）</div>
+        <div class="day-chip chip-warn">📝 企画書作成①（残）</div>
+      </div>
+    </div>
+    <div class="day-row">
+      <div class="day-label"><span style="font-size:10px">火</span><span class="dn"></span></div>
+      <div class="day-content">
+        <div class="day-chip chip-normal">部門報告書（3h）</div>
+        <div class="day-chip chip-normal">採用面接（2h）</div>
+        <div class="day-chip chip-warn">📝 企画書作成②（残）</div>
+      </div>
+    </div>
+    <div class="day-row">
+      <div class="day-label"><span style="font-size:10px">水</span><span class="dn"></span></div>
+      <div class="day-content">
+        <div class="day-chip chip-normal">取締役会準備（4h）</div>
+        <div class="day-chip chip-warn">📊 予算策定（残）</div>
+      </div>
+    </div>
+    <div class="day-row">
+      <div class="day-label warn-lbl"><span style="font-size:10px">木</span><span class="dn"></span></div>
+      <div class="day-content">
+        <div class="day-chip chip-normal">取締役会（終日）</div>
+      </div>
+    </div>
+    <div class="day-row">
+      <div class="day-label"><span style="font-size:10px">金</span><span class="dn"></span></div>
+      <div class="day-content">
+        <div class="day-chip chip-normal">週次レビュー（2h）</div>
+        <div class="day-chip chip-normal">1on1×3件（3h）</div>
+        <div class="day-chip chip-warn">📋 採用資料作成（残）</div>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn btn-primary" onclick="go('sc-s1')">体験をはじめる →</button>
+</div>
+
+<!-- ======== STEP 1: 動かそうとする ======== -->
+<div class="screen" id="sc-s1">
+  <div class="step-label">STEP 1 ／ 4　― 動かそうとする</div>
+  <div class="screen-title">溢れたタスクを<br>動かしてみてください。</div>
+  <div class="screen-guide">
+    溢れているタスクを下のカレンダーにドラッグしてください。<br>
+    どこかに置けるか、試してみます。
+  </div>
+
+  <div style="font-size:10px; letter-spacing:0.14em; text-transform:uppercase; color:var(--text-dim); margin-bottom:8px;">溢れているタスク</div>
+  <div id="overflow-pool" style="display:flex; flex-direction:column; gap:6px; margin-bottom:16px;">
+    <div class="drag-item" draggable="true" data-id="ov1" ondragstart="tryDrag(event)">
+      <span class="drag-handle">⠿</span>
+      <span class="drag-name">📝 企画書作成（残り工程）</span>
+      <span class="drag-dur">6h</span>
+    </div>
+    <div class="drag-item" draggable="true" data-id="ov2" ondragstart="tryDrag(event)">
+      <span class="drag-handle">⠿</span>
+      <span class="drag-name">📊 予算策定</span>
+      <span class="drag-dur">4h</span>
+    </div>
+    <div class="drag-item" draggable="true" data-id="ov3" ondragstart="tryDrag(event)">
+      <span class="drag-handle">⠿</span>
+      <span class="drag-name">📋 採用資料作成</span>
+      <span class="drag-dur">3h</span>
+    </div>
+  </div>
+
+  <div class="cal-wrap">
+    <div class="cal-header">
+      <span>来週のカレンダー</span>
+      <span class="cal-cap-badge cap-over" id="cap-s1">満杯</span>
+    </div>
+    <div class="day-row droppable" ondragover="blockDragOver(event)" ondragleave="blockDragLeave(event)" ondrop="blockDrop(event,'d1')">
+      <div class="day-label"><span style="font-size:10px">月</span></div>
+      <div class="day-content" id="dc-d1">
+        <div class="day-chip chip-normal">既存業務（5h）</div>
+        <div class="chip-drop">＋ ここに置く</div>
+      </div>
+    </div>
+    <div class="day-row droppable" ondragover="blockDragOver(event)" ondragleave="blockDragLeave(event)" ondrop="blockDrop(event,'d2')">
+      <div class="day-label"><span style="font-size:10px">火</span></div>
+      <div class="day-content" id="dc-d2">
+        <div class="day-chip chip-normal">既存業務（5h）</div>
+        <div class="chip-drop">＋ ここに置く</div>
+      </div>
+    </div>
+    <div class="day-row droppable" ondragover="blockDragOver(event)" ondragleave="blockDragLeave(event)" ondrop="blockDrop(event,'d3')">
+      <div class="day-label"><span style="font-size:10px">水</span></div>
+      <div class="day-content" id="dc-d3">
+        <div class="day-chip chip-normal">既存業務（4h）</div>
+        <div class="chip-drop">＋ ここに置く</div>
+      </div>
+    </div>
+    <div class="day-row droppable" ondragover="blockDragOver(event)" ondragleave="blockDragLeave(event)" ondrop="blockDrop(event,'d4')">
+      <div class="day-label"><span style="font-size:10px">木</span></div>
+      <div class="day-content" id="dc-d4">
+        <div class="day-chip chip-normal">既存業務（5h）</div>
+        <div class="chip-drop">＋ ここに置く</div>
+      </div>
+    </div>
+    <div class="day-row droppable" ondragover="blockDragOver(event)" ondragleave="blockDragLeave(event)" ondrop="blockDrop(event,'d5')">
+      <div class="day-label"><span style="font-size:10px">金</span></div>
+      <div class="day-content" id="dc-d5">
+        <div class="day-chip chip-normal">既存業務（4h）</div>
+        <div class="chip-drop">＋ ここに置く</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="stop-signal" class="stop-signal">
+    <div class="stop-signal-header">
+      <div class="stop-icon">⚑</div>
+      <div class="stop-title">停止シグナル検知</div>
+    </div>
+    <div class="stop-body">
+      置いても溢れ続けています。<br>
+      <strong>これ以上、一人で動かすことができない状態です。</strong>
+    </div>
+  </div>
+
+  <button class="btn btn-warn" id="btn-s1" onclick="go('sc-s2')" disabled>停止を認識する →</button>
+</div>
+
+<!-- ======== STEP 2: シグナルを出す ======== -->
+<div class="screen" id="sc-s2">
+  <div class="step-label">STEP 2 ／ 4　― シグナルを出す</div>
+  <div class="screen-title">状態を外に出します。<br>説明ではありません。</div>
+  <div class="screen-guide">
+    内部で処理できない状態になりました。<br>
+    次にすることは「説明する」ではなく、<strong>「状態を提出する」</strong>ことです。<br>
+    伝える内容は3つだけです。
+  </div>
+
+  <div class="instr warn">
+    <div class="instr-label warn">なぜ説明ではないのか</div>
+    停止している状態では、説明を組み立てる認知余力がありません。<br>
+    <strong>「今どこで止まっているか」「何が溢れているか」「動かせない状態であること」</strong><br>
+    この3つを伝えるだけでよいです。
+  </div>
+
+  <div class="signal-form" id="signal-form">
+    <div class="signal-form-header">状態の提出 ― 3項目</div>
+    <div class="signal-row">
+      <div class="signal-key">① 止まっている場所</div>
+      <div class="signal-val empty" id="sv-1">（タップして選ぶ）</div>
+    </div>
+    <div class="signal-row">
+      <div class="signal-key">② 溢れているもの</div>
+      <div class="signal-val empty" id="sv-2">（タップして選ぶ）</div>
+    </div>
+    <div class="signal-row">
+      <div class="signal-key">③ 状態</div>
+      <div class="signal-val empty" id="sv-3">（タップして選ぶ）</div>
+    </div>
+  </div>
+
+  <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:16px;" id="signal-choices">
+    <button class="btn btn-ghost" style="text-align:left; padding:12px 16px; font-size:13px;" onclick="fillSignal(1, '今週・来週のカレンダーが全て埋まっている')">
+      ① 今週・来週のカレンダーが全て埋まっている
+    </button>
+    <button class="btn btn-ghost" style="text-align:left; padding:12px 16px; font-size:13px;" onclick="fillSignal(2, '企画書作成・予算策定・採用資料（合計13h）')">
+      ② 企画書作成・予算策定・採用資料（合計13h）
+    </button>
+    <button class="btn btn-ghost" style="text-align:left; padding:12px 16px; font-size:13px;" onclick="fillSignal(3, 'どこに移動しても衝突する。一人では解消できない')">
+      ③ どこに移動しても衝突する。一人では解消できない
+    </button>
+  </div>
+
+  <button class="btn btn-primary" id="btn-s2" onclick="go('sc-s3')" disabled>外部に送る →</button>
+</div>
+
+<!-- ======== STEP 3: 外部が入る ======== -->
+<div class="screen" id="sc-s3">
+  <div class="step-label">STEP 3 ／ 4　― 外部が入る</div>
+  <div class="screen-title">状態が共有されると<br>何かが動きます。</div>
+  <div class="screen-guide">
+    提出した状態を見た上司・同僚が反応します。<br>
+    外部から入力が来ます。
+  </div>
+
+  <div class="instr stop" style="margin-bottom:16px;">
+    <div class="instr-label stop">提出した状態</div>
+    ① 今週・来週のカレンダーが全て埋まっている<br>
+    ② 企画書作成・予算策定・採用資料（合計13h）が溢れている<br>
+    ③ どこに移動しても衝突する。一人では解消できない
+  </div>
+
+  <div id="ext-reactions">
+    <div class="ext-person" id="ext-1">
+      <div class="ext-avatar">👤</div>
+      <div class="ext-speech">
+        <div class="ext-name">上司</div>
+        <div class="ext-text">「予算策定は私が木曜に引き取ります。<br>そちらのカレンダーから外してください。」</div>
+      </div>
+    </div>
+    <div class="ext-person" id="ext-2" style="transition-delay:0.3s;">
+      <div class="ext-avatar">👤</div>
+      <div class="ext-speech">
+        <div class="ext-name">同僚</div>
+        <div class="ext-text">「採用資料は私が一緒にやります。<br>来週火曜の午前を一緒に使いましょう。」</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="after-ext" style="display:none;">
+    <div class="instr accent" style="margin-top:16px;">
+      <div class="instr-label accent">変化したこと</div>
+      13時間の溢れが<strong class="hl-accent">6時間に減りました。</strong><br>
+      カレンダーに空きが生まれ、残りを配置できます。
+    </div>
+
+    <div class="cal-wrap">
+      <div class="cal-header">
+        <span>来週のカレンダー（外部入力後）</span>
+        <span class="cal-cap-badge cap-ok">配置可能</span>
+      </div>
+      <div class="day-row">
+        <div class="day-label"><span style="font-size:10px">月</span></div>
+        <div class="day-content">
+          <div class="day-chip chip-normal">既存業務（5h）</div>
+          <div class="day-chip chip-accent">📝 企画書①（3h）</div>
+        </div>
+      </div>
+      <div class="day-row">
+        <div class="day-label"><span style="font-size:10px">火</span></div>
+        <div class="day-content">
+          <div class="day-chip chip-normal">既存業務（3h）</div>
+          <div class="day-chip chip-blue">📋 採用資料（同僚と共同）</div>
+        </div>
+      </div>
+      <div class="day-row">
+        <div class="day-label"><span style="font-size:10px">水</span></div>
+        <div class="day-content">
+          <div class="day-chip chip-normal">既存業務（4h）</div>
+          <div class="day-chip chip-accent">📝 企画書②（3h）</div>
+        </div>
+      </div>
+      <div class="day-row">
+        <div class="day-label"><span style="font-size:10px">木</span></div>
+        <div class="day-content">
+          <div class="day-chip chip-normal">既存業務（5h）</div>
+          <div class="day-chip chip-blue">📊 予算策定（上司へ）</div>
+        </div>
+      </div>
+      <div class="day-row">
+        <div class="day-label"><span style="font-size:10px">金</span></div>
+        <div class="day-content">
+          <div class="day-chip chip-normal">既存業務（4h）</div>
+          <div class="day-chip chip-normal">週次レビュー</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" onclick="go('sc-s4')">次へ →</button>
+  </div>
+
+  <button class="btn btn-primary" id="btn-s3" onclick="showExtReactions()" style="margin-top:8px;">外部の反応を見る →</button>
+</div>
+
+<!-- ======== STEP 4: 再起動 ======== -->
+<div class="screen" id="sc-s4">
+  <div class="step-label">STEP 4 ／ 4　― 再起動</div>
+  <div class="screen-title">配置が再開されました。</div>
+  <div class="screen-guide">
+    外部入力によってカレンダーに空きが生まれました。<br>
+    残ったタスクを配置してください。
+  </div>
+
+  <div style="font-size:10px; letter-spacing:0.14em; text-transform:uppercase; color:var(--text-dim); margin-bottom:8px;">残ったタスク（企画書の残り工程）</div>
+  <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:16px;" id="restart-pool">
+    <div class="drag-item" draggable="true" data-id="r1" ondragstart="restartDrag(event)">
+      <span class="drag-handle">⠿</span>
+      <span class="drag-name">📝 企画書③スライド作成</span>
+      <span class="drag-dur">3h</span>
+    </div>
+  </div>
+
+  <div class="cal-wrap">
+    <div class="cal-header">
+      <span>来週カレンダー（配置中）</span>
+      <span class="cal-cap-badge cap-ok" id="cap-s4">空き：あり</span>
+    </div>
+    <div class="day-row">
+      <div class="day-label"><span style="font-size:10px">月</span></div>
+      <div class="day-content">
+        <div class="day-chip chip-normal">既存業務（5h）</div>
+        <div class="day-chip chip-accent">📝 企画書①（配置済）</div>
+      </div>
+    </div>
+    <div class="day-row">
+      <div class="day-label"><span style="font-size:10px">火</span></div>
+      <div class="day-content">
+        <div class="day-chip chip-normal">既存業務（3h）</div>
+        <div class="day-chip chip-blue">📋 採用資料（配置済）</div>
+      </div>
+    </div>
+    <div class="day-row">
+      <div class="day-label"><span style="font-size:10px">水</span></div>
+      <div class="day-content">
+        <div class="day-chip chip-normal">既存業務（4h）</div>
+        <div class="day-chip chip-accent">📝 企画書②（配置済）</div>
+      </div>
+    </div>
+    <div class="day-row droppable" ondragover="restartDragOver(event)" ondragleave="restartDragLeave(event)" ondrop="restartDrop(event,'r-thu')">
+      <div class="day-label"><span style="font-size:10px">木</span></div>
+      <div class="day-content" id="rc-r-thu">
+        <div class="day-chip chip-normal">既存業務（5h）</div>
+        <div class="day-chip chip-blue">📊 予算（上司へ）</div>
+        <div class="chip-drop" id="hint-r-thu">＋ ここに置ける</div>
+      </div>
+    </div>
+    <div class="day-row droppable" ondragover="restartDragOver(event)" ondragleave="restartDragLeave(event)" ondrop="restartDrop(event,'r-fri')">
+      <div class="day-label"><span style="font-size:10px">金</span></div>
+      <div class="day-content" id="rc-r-fri">
+        <div class="day-chip chip-normal">既存業務（4h）</div>
+        <div class="chip-drop" id="hint-r-fri">＋ ここに置ける</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="restart-insight" class="instr accent" style="display:none; margin-bottom:16px;">
+    <div class="instr-label accent">配置完了</div>
+    全タスクがカレンダーに乗りました。<br>
+    <strong class="hl-accent">TPAが再起動しました。</strong>
+  </div>
+
+  <button class="btn btn-primary" id="btn-s4" onclick="go('sc-finish')" disabled>完了 →</button>
+</div>
+
+<!-- ======== FINISH ======== -->
+<div class="screen" id="sc-finish">
+  <div class="finish-badge">✓</div>
+  <div class="step-label">段階 3 ／ 完了</div>
+  <div class="screen-title">3つの段階が<br>つながりました。</div>
+
+  <hr>
+
+  <table class="summary-table">
+    <thead>
+      <tr>
+        <th>状態</th>
+        <th>対処</th>
+        <th>結果</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>溢れた</td>
+        <td>動かす</td>
+        <td>配置できた（段階1）</td>
+      </tr>
+      <tr>
+        <td>重かった</td>
+        <td>分解する</td>
+        <td>今日が1つになった（段階2）</td>
+      </tr>
+      <tr>
+        <td>動かせない</td>
+        <td>状態を出す</td>
+        <td>外部が入り再起動（段階3）</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="insight-block show">
+    <div class="insight-label">TPAの再定義</div>
+    TPAは「一人で完結するツール」ではありません。<br>
+    <strong>内部で処理できる範囲を超えた瞬間に、外部接続を要求する構造</strong>です。<br><br>
+    「動かせない」は失敗ではありません。<br>
+    <strong class="hl-accent">外部を使うべき状態の検知です。</strong>
+  </div>
+
+  <div class="insight-block show" style="transition-delay:0.2s;">
+    <div class="insight-label">停止シグナルの意味</div>
+    通常：溢れる → 不安 → 停止<br>
+    TPA単体：溢れる → 動かす<br>
+    <strong>TPA＋支援構造：溢れる → 動かせない → 外部接続 → 再配置</strong>
+  </div>
+
+  <div class="final-line">
+    動かせなくなったら、<br>
+    状態をそのまま見せる。<br>
+    それだけです。
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-primary" onclick="restart()">もう一度</button>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<script>
+// ── NAVIGATION ──
+function go(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+  updateDots(id);
+}
+
+function updateDots(id) {
+  const map = { 'sc-intro':0, 'sc-s1':0, 'sc-s2':1, 'sc-s3':2, 'sc-s4':3, 'sc-finish':4 };
+  const active = map[id] ?? 0;
+  const total = 5;
+  for (let i = 0; i < total; i++) {
+    const d = document.getElementById('dot-' + i);
+    if (!d) continue;
+    d.className = 'step-dot';
+    if (i < active) d.classList.add('done');
+    else if (i === active) d.classList.add('active');
+  }
+}
+
+function restart() { location.reload(); }
+
+// ── STEP 1: BLOCKED DRAG ──
+let draggingId = null;
+let dropAttempts = 0;
+
+function tryDrag(e) {
+  draggingId = e.currentTarget.dataset.id;
+  e.currentTarget.classList.add('dragging');
+  e.dataTransfer.effectAllowed = 'move';
+}
+
+document.addEventListener('dragend', () => {
+  document.querySelectorAll('.dragging').forEach(el => el.classList.remove('dragging'));
+  document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+  draggingId = null;
+});
+
+function blockDragOver(e) {
+  e.preventDefault();
+  e.currentTarget.classList.add('drag-over');
+}
+
+function blockDragLeave(e) {
+  e.currentTarget.classList.remove('drag-over');
+}
+
+function blockDrop(e, dayId) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('drag-over');
+  if (!draggingId) return;
+
+  dropAttempts++;
+
+  // Show the task briefly then shake it back
+  const dc = document.getElementById('dc-' + dayId);
+  const chipNames = { ov1:'📝 企画書作成（残）', ov2:'📊 予算策定', ov3:'📋 採用資料作成' };
+  const name = chipNames[draggingId] || '溢れたタスク';
+
+  const chip = document.createElement('div');
+  chip.className = 'day-chip chip-stop';
+  chip.textContent = name + ' ← 入らない';
+  dc.appendChild(chip);
+
+  // Remove after shake animation
+  setTimeout(() => {
+    chip.style.transition = 'opacity 0.4s';
+    chip.style.opacity = '0';
+    setTimeout(() => chip.remove(), 400);
+  }, 800);
+
+  // Shake the dragged item
+  const dragEl = document.querySelector(`[data-id="${draggingId}"]`);
+  if (dragEl) {
+    dragEl.classList.add('stuck');
+    setTimeout(() => dragEl.classList.remove('stuck'), 600);
+  }
+
+  // After 2 attempts, show stop signal and enable next button
+  if (dropAttempts >= 2) {
+    setTimeout(() => {
+      const sig = document.getElementById('stop-signal');
+      sig.style.display = 'block';
+      document.getElementById('btn-s1').disabled = false;
+    }, 400);
+  }
+}
+
+// ── STEP 2: SIGNAL FORM ──
+let signalFilled = 0;
+
+function fillSignal(num, text) {
+  const el = document.getElementById('sv-' + num);
+  if (el.classList.contains('filled')) return;
+  el.textContent = text;
+  el.classList.remove('empty');
+  el.classList.add('filled');
+
+  // Disable the choice button
+  const btns = document.querySelectorAll('#signal-choices button');
+  btns[num - 1].disabled = true;
+  btns[num - 1].style.opacity = '0.4';
+
+  signalFilled++;
+  if (signalFilled >= 3) {
+    setTimeout(() => {
+      document.getElementById('btn-s2').disabled = false;
+    }, 200);
+  }
+}
+
+// ── STEP 3: EXT REACTIONS ──
+function showExtReactions() {
+  document.getElementById('btn-s3').style.display = 'none';
+
+  setTimeout(() => {
+    document.getElementById('ext-1').classList.add('show');
+  }, 300);
+  setTimeout(() => {
+    document.getElementById('ext-2').classList.add('show');
+  }, 900);
+  setTimeout(() => {
+    document.getElementById('after-ext').style.display = 'block';
+  }, 1800);
+}
+
+// ── STEP 4: RESTART DRAG ──
+let restartDragging = null;
+
+function restartDrag(e) {
+  restartDragging = e.currentTarget.dataset.id;
+  e.currentTarget.classList.add('dragging');
+  e.dataTransfer.effectAllowed = 'move';
+}
+
+function restartDragOver(e) {
+  e.preventDefault();
+  e.currentTarget.classList.add('drag-over');
+}
+
+function restartDragLeave(e) {
+  e.currentTarget.classList.remove('drag-over');
+}
+
+function restartDrop(e, slotId) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('drag-over');
+  if (!restartDragging) return;
+
+  const poolEl = document.querySelector(`[data-id="${restartDragging}"]`);
+  if (poolEl) poolEl.remove();
+
+  const dc = document.getElementById('rc-' + slotId);
+  const hint = document.getElementById('hint-' + slotId);
+  if (hint) hint.style.display = 'none';
+
+  const chip = document.createElement('div');
+  chip.className = 'day-chip chip-accent';
+  chip.textContent = '📝 企画書③スライド作成（3h）';
+  dc.appendChild(chip);
+
+  document.getElementById('cap-s4').textContent = '配置完了';
+  document.getElementById('cap-s4').className = 'cal-cap-badge cap-ok';
+
+  setTimeout(() => {
+    document.getElementById('restart-insight').style.display = 'block';
+    document.getElementById('btn-s4').disabled = false;
+  }, 400);
+
+  restartDragging = null;
+}
+</script>
+</body>
+</html>
